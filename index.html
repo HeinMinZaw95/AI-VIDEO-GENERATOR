@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Video Generator Test</title>
+</head>
+<body style="font-family: sans-serif; max-width: 720px; margin: 40px auto; background:#0f172a; color:#f8fafc;">
+  <h2>Sargalay Video API Test</h2>
+
+  <label>Vercel API Base URL</label><br />
+  <input id="apiBase" style="width:100%; padding:8px; margin:6px 0 12px;"
+         value="https://ai-project-beta-red.vercel.app" /><br />
+
+  <label>Image URL (public https://)</label><br />
+  <input id="imgUrl" style="width:100%; padding:8px; margin:6px 0 12px;"
+         value="https://images.unsplash.com/photo-1469119674997-bc930fb66072" /><br />
+
+  <label>Prompt</label><br />
+  <input id="prompt" style="width:100%; padding:8px; margin:6px 0 12px;"
+         value="Cinematic slow drone push-in over ancient temple plains at golden hour." /><br />
+
+  <button id="genBtn" style="padding:10px 18px; cursor:pointer;">Generate Video</button>
+  <p id="status">Idle</p>
+  <video id="player" controls style="width:100%; display:none; margin-top:16px;"></video>
+
+  <script>
+    document.getElementById("genBtn").onclick = async () => {
+      const apiBase = document.getElementById("apiBase").value.trim().replace(/\/+$/, "");
+      const statusEl = document.getElementById("status");
+      const player = document.getElementById("player");
+      player.style.display = "none";
+      statusEl.textContent = "Submitting job...";
+
+      const res = await fetch(`${apiBase}/api/video-generate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "tbc/mischief-1",
+          prompt: document.getElementById("prompt").value.trim(),
+          imageUrl: document.getElementById("imgUrl").value.trim(),
+          duration: 5,
+          aspect_ratio: "16:9"
+        })
+      });
+
+      const job = await res.json();
+      if (!res.ok) {
+        statusEl.textContent = "Submit failed: " + JSON.stringify(job);
+        return;
+      }
+
+      statusEl.textContent = `Job ${job.id} pending...`;
+
+      while (true) {
+        await new Promise(r => setTimeout(r, 8000));
+        const stRes = await fetch(`${apiBase}/api/video-status?id=${encodeURIComponent(job.id)}`);
+        const st = await stRes.json();
+        statusEl.textContent = `Status: ${st.status}`;
+
+        if (st.status === "completed" && st.streamUrl) {
+          const videoUrl = `${apiBase}${st.streamUrl}`;
+          player.src = videoUrl;
+          player.style.display = "block";
+          statusEl.innerHTML = `Completed! <a href="${videoUrl}" download style="color:#38bdf8;">Download MP4</a>`;
+          break;
+        }
+        if (st.status === "failed" || st.status === "error") {
+          statusEl.textContent = "Generation failed.";
+          break;
+        }
+      }
+    };
+  </script>
+</body>
+</html>
