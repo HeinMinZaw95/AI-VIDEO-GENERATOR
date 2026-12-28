@@ -3,74 +3,902 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Video Generator Test</title>
+  <title>HeinPop Motion — AI Video Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #070b14;
+      --bg-surface: #0e1626;
+      --bg-elevated: #142036;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.42);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-primary: #38bdf8;
+      --accent-secondary: #6366f1;
+      --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-primary);
+      background:
+        radial-gradient(900px 500px at 12% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(800px 500px at 90% 0%, rgba(99, 102, 241, 0.14), transparent 60%),
+        var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.78);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-gradient);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: #050811;
+      font-size: 15px;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.25);
+    }
+
+    .brand-title {
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    .hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+      max-width: 660px;
+      line-height: 1.55;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .card-caption {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label.field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      gap: 3px;
+    }
+
+    .segmented button {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
+
+    input[type="text"],
+    input[type="url"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12.5px !important;
+    }
+
+    .dropzone {
+      position: relative;
+      border: 1.5px dashed rgba(148, 163, 184, 0.28);
+      border-radius: var(--radius-md);
+      background: rgba(7, 11, 20, 0.55);
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent-primary);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .dropzone input[type="file"] {
+      display: none;
+    }
+
+    .dropzone-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      margin: 0 0 4px;
+    }
+
+    .dropzone-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .preview-box {
+      margin-top: 12px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      display: none;
+    }
+
+    .preview-box.visible { display: block; }
+
+    .preview-box img {
+      display: block;
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+    }
+
+    .preview-meta {
+      padding: 8px 12px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .details-panel {
+      margin-bottom: 16px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: rgba(7, 11, 20, 0.45);
+      overflow: hidden;
+    }
+
+    .details-panel summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .details-panel .details-body {
+      padding: 0 14px 14px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: 0;
+      border-radius: var(--radius-md);
+      padding: 13px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #050811;
+      background: var(--accent-gradient);
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: 0 12px 28px rgba(56, 189, 248, 0.24);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 34px rgba(56, 189, 248, 0.32);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-secondary);
+    }
+
+    .badge.pending { background: rgba(245, 158, 11, 0.16); color: var(--warning); }
+    .badge.completed { background: rgba(16, 185, 129, 0.16); color: var(--success); }
+    .badge.failed { background: rgba(239, 68, 68, 0.16); color: var(--danger); }
+
+    .stage-viewport {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      border-radius: var(--radius-md);
+      background: #04070e;
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .stage-placeholder {
+      text-align: center;
+      padding: 24px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .stage-viewport video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+
+    .stage-viewport video.visible { display: block; }
+
+    .stage-actions {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .log-box {
+      margin-top: 16px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      max-height: 140px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
 </head>
-<body style="font-family: sans-serif; max-width: 720px; margin: 40px auto; background:#0f172a; color:#f8fafc;">
-  <h2>Sargalay Video API Test</h2>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <div class="brand-mark">HP</div>
+        <div>
+          <div class="brand-title">HeinPop Motion Studio</div>
+          <div class="brand-sub">AI Video Generation Pipeline</div>
+        </div>
+      </a>
+      <div class="topbar-meta">
+        <span class="pill"><span class="pill-dot"></span>Model: <strong style="color:var(--text-primary);font-weight:600;">tbc/mischief-1</strong></span>
+        <span class="pill" id="creditPill">Credits: <strong style="color:var(--text-primary);font-weight:600;">Sandbox</strong></span>
+      </div>
+    </div>
+  </header>
 
-  <label>Vercel API Base URL</label><br />
-  <input id="apiBase" style="width:100%; padding:8px; margin:6px 0 12px;"
-         value="https://ai-project-beta-red.vercel.app" /><br />
+  <main class="container" id="top">
+    <section class="hero">
+      <div>
+        <h1>Image-to-Video Studio</h1>
+        <p>Upload a first-frame image or paste a public URL, craft a motion prompt, and render production-ready clips through your secure Vercel proxy.</p>
+      </div>
+      <div class="pill">Timeout Guard: 4 min max</div>
+    </section>
 
-  <label>Image URL (public https://)</label><br />
-  <input id="imgUrl" style="width:100%; padding:8px; margin:6px 0 12px;"
-         value="https://images.unsplash.com/photo-1469119674997-bc930fb66072" /><br />
+    <section class="grid">
+      <!-- Left: Controls -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Generation Controls</h2>
+          <span class="card-caption">Step 1 of 2</span>
+        </div>
 
-  <label>Prompt</label><br />
-  <input id="prompt" style="width:100%; padding:8px; margin:6px 0 12px;"
-         value="Cinematic slow drone push-in over ancient temple plains at golden hour." /><br />
+        <div class="field">
+          <label class="field-label">
+            <span>First-Frame Source</span>
+            <div class="segmented" role="tablist">
+              <button type="button" id="tabUpload" class="active">Upload Image</button>
+              <button type="button" id="tabUrl">Image URL</button>
+            </div>
+          </label>
 
-  <button id="genBtn" style="padding:10px 18px; cursor:pointer;">Generate Video</button>
-  <p id="status">Idle</p>
-  <video id="player" controls style="width:100%; display:none; margin-top:16px;"></video>
+          <div id="uploadPanel">
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" />
+              <p class="dropzone-title">Drop an image here or click to browse</p>
+              <p class="dropzone-hint">JPG, PNG, WebP · Max 8 MB · Requires Firebase Storage or public URL</p>
+            </div>
+          </div>
+
+          <div id="urlPanel" style="display:none;">
+            <input type="url" id="imageUrlInput" class="mono"
+                   value="https://images.unsplash.com/photo-1507525428034-b723cf961d3e"
+                   placeholder="https://example.com/frame.jpg" />
+          </div>
+
+          <div class="preview-box visible" id="previewBox">
+            <img id="previewImg" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e" alt="Frame preview" />
+            <div class="preview-meta">
+              <span id="previewLabel" class="mono">Default sample frame</span>
+              <button type="button" class="btn-ghost" id="clearFrameBtn" style="padding:4px 9px;font-size:11.5px;">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="promptInput">
+            <span>Motion Prompt</span>
+            <span id="promptCount" class="card-caption">0 / 1200</span>
+          </label>
+          <textarea id="promptInput">Smooth low-angle tracking shot along turquoise ocean waves crashing onto a sunlit sandy shore at dusk, subtle sea spray, cinematic film grain.</textarea>
+        </div>
+
+        <div class="row-2 field">
+          <div>
+            <label class="field-label" for="durationSelect"><span>Duration</span></label>
+            <select id="durationSelect">
+              <option value="5" selected>5 seconds</option>
+              <option value="10">10 seconds</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="aspectSelect"><span>Aspect Ratio</span></label>
+            <select id="aspectSelect">
+              <option value="16:9" selected>16:9 Widescreen</option>
+              <option value="9:16">9:16 Vertical</option>
+              <option value="1:1">1:1 Square</option>
+            </select>
+          </div>
+        </div>
+
+        <details class="details-panel">
+          <summary>
+            <span>Endpoint &amp; Integration Settings</span>
+            <span class="card-caption">Vercel Proxy</span>
+          </summary>
+          <div class="details-body">
+            <div class="field" style="margin-bottom:10px;">
+              <label class="field-label" for="apiBaseInput"><span>Vercel API Base URL</span></label>
+              <input type="url" id="apiBaseInput" class="mono" value="https://ai-video-generator-heinpop.vercel.app" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label class="field-label" for="storageEndpointInput">
+                <span>Optional Upload Endpoint (Firebase Storage / R2)</span>
+              </label>
+              <input type="url" id="storageEndpointInput" class="mono" placeholder="Leave empty if pasting URL or wiring Firebase SDK" />
+            </div>
+          </div>
+        </details>
+
+        <button type="button" class="btn-primary" id="generateBtn">
+          <span>Generate Video</span>
+        </button>
+      </div>
+
+      <!-- Right: Stage & Telemetry -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Render Stage</h2>
+          <span class="badge" id="statusBadge">Idle</span>
+        </div>
+
+        <div class="status-strip">
+          <span id="statusText">Ready to render.</span>
+          <span id="jobIdText" class="mono" style="color:var(--text-muted);">No job ID</span>
+        </div>
+
+        <div class="stage-viewport">
+          <div class="stage-placeholder" id="stagePlaceholder">
+            Your rendered MP4 will stream here once completed.
+          </div>
+          <video id="videoPlayer" controls playsinline></video>
+        </div>
+
+        <div class="stage-actions">
+          <span class="card-caption" id="elapsedText">Elapsed: 0s</span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-ghost" id="cancelPollBtn" disabled>Stop Polling</button>
+            <a class="btn-ghost" id="downloadLink" href="#" download style="display:none;">Download MP4</a>
+          </div>
+        </div>
+
+        <div class="log-box" id="logBox">[ready] Waiting for generation request...</div>
+      </div>
+    </section>
+  </main>
 
   <script>
-    document.getElementById("genBtn").onclick = async () => {
-      const apiBase = document.getElementById("apiBase").value.trim().replace(/\/+$/, "");
-      const statusEl = document.getElementById("status");
-      const player = document.getElementById("player");
-      player.style.display = "none";
-      statusEl.textContent = "Submitting job...";
+    const MAX_FILE_BYTES = 8 * 1024 * 1024;
+    const POLL_INTERVAL_MS = 8000;
+    const MAX_POLL_MS = 4 * 60 * 1000;
 
-      const res = await fetch(`${apiBase}/api/video-generate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "tbc/mischief-1",
-          prompt: document.getElementById("prompt").value.trim(),
-          imageUrl: document.getElementById("imgUrl").value.trim(),
-          duration: 5,
-          aspect_ratio: "16:9"
-        })
-      });
+    const el = {
+      tabUpload: document.getElementById("tabUpload"),
+      tabUrl: document.getElementById("tabUrl"),
+      uploadPanel: document.getElementById("uploadPanel"),
+      urlPanel: document.getElementById("urlPanel"),
+      dropzone: document.getElementById("dropzone"),
+      fileInput: document.getElementById("fileInput"),
+      imageUrlInput: document.getElementById("imageUrlInput"),
+      previewBox: document.getElementById("previewBox"),
+      previewImg: document.getElementById("previewImg"),
+      previewLabel: document.getElementById("previewLabel"),
+      clearFrameBtn: document.getElementById("clearFrameBtn"),
+      promptInput: document.getElementById("promptInput"),
+      promptCount: document.getElementById("promptCount"),
+      durationSelect: document.getElementById("durationSelect"),
+      aspectSelect: document.getElementById("aspectSelect"),
+      apiBaseInput: document.getElementById("apiBaseInput"),
+      storageEndpointInput: document.getElementById("storageEndpointInput"),
+      generateBtn: document.getElementById("generateBtn"),
+      cancelPollBtn: document.getElementById("cancelPollBtn"),
+      statusBadge: document.getElementById("statusBadge"),
+      statusText: document.getElementById("statusText"),
+      jobIdText: document.getElementById("jobIdText"),
+      stagePlaceholder: document.getElementById("stagePlaceholder"),
+      videoPlayer: document.getElementById("videoPlayer"),
+      downloadLink: document.getElementById("downloadLink"),
+      elapsedText: document.getElementById("elapsedText"),
+      logBox: document.getElementById("logBox")
+    };
 
-      const job = await res.json();
-      if (!res.ok) {
-        statusEl.textContent = "Submit failed: " + JSON.stringify(job);
+    let inputMode = "upload";
+    let uploadedPublicUrl = "";
+    let activeController = null;
+    let pollCancelled = false;
+
+    function log(msg) {
+      const ts = new Date().toLocaleTimeString();
+      el.logBox.textContent += `
+[${ts}] ${msg}`;
+      el.logBox.scrollTop = el.logBox.scrollHeight;
+    }
+
+    function setStatus(state, text) {
+      el.statusBadge.className = "badge";
+      if (state === "pending") el.statusBadge.classList.add("pending");
+      if (state === "completed") el.statusBadge.classList.add("completed");
+      if (state === "failed") el.statusBadge.classList.add("failed");
+      el.statusBadge.textContent = state;
+      el.statusText.textContent = text;
+    }
+
+    function updatePromptCount() {
+      const len = el.promptInput.value.length;
+      el.promptCount.textContent = `${len} / 1200`;
+    }
+    el.promptInput.addEventListener("input", updatePromptCount);
+    updatePromptCount();
+
+    function switchTab(mode) {
+      inputMode = mode;
+      el.tabUpload.classList.toggle("active", mode === "upload");
+      el.tabUrl.classList.toggle("active", mode === "url");
+      el.uploadPanel.style.display = mode === "upload" ? "block" : "none";
+      el.urlPanel.style.display = mode === "url" ? "block" : "none";
+    }
+    el.tabUpload.addEventListener("click", () => switchTab("upload"));
+    el.tabUrl.addEventListener("click", () => switchTab("url"));
+
+    function handleFile(file) {
+      if (!file) return;
+      const allowed = ["image/jpeg", "image/png", "image/webp"];
+      if (!allowed.includes(file.type)) {
+        setStatus("failed", "Only JPG, PNG, and WebP files are supported.");
+        log(`Rejected file type: ${file.type}`);
+        return;
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        setStatus("failed", "Image exceeds the 8 MB limit.");
+        log(`Rejected file size: ${(file.size / 1024 / 1024).toFixed(2)} MB`);
         return;
       }
 
-      statusEl.textContent = `Job ${job.id} pending...`;
+      const localUrl = URL.createObjectURL(file);
+      el.previewImg.src = localUrl;
+      el.previewBox.classList.add("visible");
+      el.previewLabel.textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+      uploadedPublicUrl = "";
+      log(`Selected local image: ${file.name}. Wire Firebase Storage / upload endpoint to publish an https:// URL.`);
+    }
 
-      while (true) {
-        await new Promise(r => setTimeout(r, 8000));
-        const stRes = await fetch(`${apiBase}/api/video-status?id=${encodeURIComponent(job.id)}`);
-        const st = await stRes.json();
-        statusEl.textContent = `Status: ${st.status}`;
+    el.dropzone.addEventListener("click", () => el.fileInput.click());
+    el.fileInput.addEventListener("change", (e) => handleFile(e.target.files[0]));
+    el.dropzone.addEventListener("dragover", (e) => { e.preventDefault(); el.dropzone.classList.add("dragover"); });
+    el.dropzone.addEventListener("dragleave", () => el.dropzone.classList.remove("dragover"));
+    el.dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      el.dropzone.classList.remove("dragover");
+      handleFile(e.dataTransfer.files[0]);
+    });
 
-        if (st.status === "completed" && st.streamUrl) {
-          const videoUrl = `${apiBase}${st.streamUrl}`;
-          player.src = videoUrl;
-          player.style.display = "block";
-          statusEl.innerHTML = `Completed! <a href="${videoUrl}" download style="color:#38bdf8;">Download MP4</a>`;
-          break;
-        }
-        if (st.status === "failed" || st.status === "error") {
-          statusEl.textContent = "Generation failed.";
-          break;
+    el.imageUrlInput.addEventListener("input", () => {
+      const val = el.imageUrlInput.value.trim();
+      if (/^https:\/\//i.test(val)) {
+        el.previewImg.src = val;
+        el.previewBox.classList.add("visible");
+        el.previewLabel.textContent = "External URL preview";
+      }
+    });
+
+    el.clearFrameBtn.addEventListener("click", () => {
+      el.fileInput.value = "";
+      uploadedPublicUrl = "";
+      const fallback = "https://images.unsplash.com/photo-1507525428034-b723cf961d3e";
+      el.imageUrlInput.value = fallback;
+      el.previewImg.src = fallback;
+      el.previewLabel.textContent = "Default sample frame";
+      el.previewBox.classList.add("visible");
+    });
+
+    async function uploadViaEndpointIfConfigured() {
+      const endpoint = el.storageEndpointInput.value.trim();
+      const file = el.fileInput.files[0];
+      if (!file) return null;
+
+      if (!endpoint) {
+        throw new Error("Local file selected, but no public https:// URL or Firebase Storage upload endpoint is configured yet.");
+      }
+
+      const formData = new FormData();
+      formData.append("file", file);
+      log("Uploading frame image to configured storage endpoint...");
+      const res = await fetch(endpoint, { method: "POST", body: formData });
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || "Image upload failed.");
+      }
+      uploadedPublicUrl = data.url;
+      log(`Uploaded frame URL: ${uploadedPublicUrl}`);
+      return uploadedPublicUrl;
+    }
+
+    el.cancelPollBtn.addEventListener("click", () => {
+      pollCancelled = true;
+      if (activeController) activeController.abort();
+      el.cancelPollBtn.disabled = true;
+      setStatus("idle", "Polling stopped by user.");
+      log("Polling cancelled.");
+    });
+
+    el.generateBtn.addEventListener("click", async () => {
+      const apiBase = el.apiBaseInput.value.trim().replace(/\/+$/, "");
+      const prompt = el.promptInput.value.trim();
+      if (!apiBase || !prompt) {
+        setStatus("failed", "API Base URL and prompt are required.");
+        return;
+      }
+
+      let imageUrl = el.imageUrlInput.value.trim();
+      if (inputMode === "upload" && el.fileInput.files[0]) {
+        try {
+          imageUrl = uploadedPublicUrl || await uploadViaEndpointIfConfigured();
+        } catch (err) {
+          setStatus("failed", err.message);
+          log(err.message);
+          return;
         }
       }
-    };
+
+      if (!/^https:\/\//i.test(imageUrl)) {
+        setStatus("failed", "A public https:// image URL is required.");
+        return;
+      }
+
+      pollCancelled = false;
+      activeController = new AbortController();
+      el.generateBtn.disabled = true;
+      el.cancelPollBtn.disabled = false;
+      el.downloadLink.style.display = "none";
+      el.videoPlayer.classList.remove("visible");
+      el.videoPlayer.removeAttribute("src");
+      el.stagePlaceholder.style.display = "block";
+      el.elapsedText.textContent = "Elapsed: 0s";
+
+      const startedAt = Date.now();
+      const timer = setInterval(() => {
+        el.elapsedText.textContent = `Elapsed: ${Math.floor((Date.now() - startedAt) / 1000)}s`;
+      }, 1000);
+
+      try {
+        setStatus("pending", "Submitting render job...");
+        log(`POST ${apiBase}/api/video-generate`);
+
+        const res = await fetch(`${apiBase}/api/video-generate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: activeController.signal,
+          body: JSON.stringify({
+            model: "tbc/mischief-1",
+            prompt,
+            imageUrl,
+            duration: Number(el.durationSelect.value),
+            aspect_ratio: el.aspectSelect.value
+          })
+        });
+
+        const job = await res.json();
+        if (!res.ok) {
+          throw new Error(job.error || JSON.stringify(job));
+        }
+
+        el.jobIdText.textContent = job.id;
+        log(`Job queued (${res.status}): ${job.id}`);
+        setStatus("pending", "Rendering video in queue...");
+
+        while (!pollCancelled) {
+          if (Date.now() - startedAt > MAX_POLL_MS) {
+            setStatus("pending", "Still processing after 4 min. Save job ID and check later.");
+            log("Polling timeout reached.");
+            break;
+          }
+
+          await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));
+          if (pollCancelled) break;
+
+          const stRes = await fetch(
+            `${apiBase}/api/video-status?id=${encodeURIComponent(job.id)}`,
+            { signal: activeController.signal }
+          );
+          const st = await stRes.json();
+          if (!stRes.ok) {
+            throw new Error(st.error || JSON.stringify(st));
+          }
+
+          log(`Status: ${st.status}`);
+          setStatus(st.status === "completed" ? "completed" : "pending", `Status: ${st.status}`);
+
+          if (st.status === "completed" && st.streamUrl) {
+            const videoUrl = `${apiBase}${st.streamUrl}`;
+            el.videoPlayer.src = videoUrl;
+            el.videoPlayer.classList.add("visible");
+            el.stagePlaceholder.style.display = "none";
+            el.downloadLink.href = videoUrl;
+            el.downloadLink.style.display = "inline-flex";
+            setStatus("completed", "Render complete. Ready to stream or download.");
+            break;
+          }
+
+          if (st.status === "failed" || st.status === "error") {
+            setStatus("failed", "Upstream video generation failed.");
+            break;
+          }
+        }
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          setStatus("failed", err.message || "Request failed.");
+          log(`Error: ${err.message}`);
+        }
+      } finally {
+        clearInterval(timer);
+        el.generateBtn.disabled = false;
+        el.cancelPollBtn.disabled = true;
+      }
+    });
   </script>
 </body>
 </html>

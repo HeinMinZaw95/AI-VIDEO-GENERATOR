@@ -1,6 +1,7 @@
 export default async function handler(req, res) {
   const allowedOrigins = [
     "https://heinpop.xyz",
+    "https://ai-video-generator-heinpop.vercel.app",
     "http://localhost:5500",
     "http://127.0.0.1:5500"
   ];
@@ -29,13 +30,18 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "prompt and imageUrl are required" });
     }
 
+    const allowedDurations = [5, 10];
+    const allowedRatios = ["16:9", "9:16", "1:1"];
+    const safeDuration = allowedDurations.includes(Number(duration)) ? Number(duration) : 5;
+    const safeRatio = allowedRatios.includes(aspect_ratio) ? aspect_ratio : "16:9";
+
     // TODO: Verify Firebase ID token & reserve/deduct `creditsCost` in Firestore transaction
 
     const payload = {
       model,
-      prompt,
-      duration: Number(duration),
-      aspect_ratio,
+      prompt: String(prompt).slice(0, 1200),
+      duration: safeDuration,
+      aspect_ratio: safeRatio,
       frame_images: [
         {
           type: "image_url",
